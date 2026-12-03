@@ -1,0 +1,1 @@
+- ~~trumprx.gov~~ (dropped from the registry)
