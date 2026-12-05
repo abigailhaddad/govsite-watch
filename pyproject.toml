@@ -5,6 +5,8 @@ description = "Weekly email of new and dropped .gov domains and new hostnames fo
 requires-python = ">=3.11"
 dependencies = [
     "pyyaml>=6",
+    "pydantic>=2",
+    "litellm>=1.50",   # GitHub summaries (summaries.py)
     "topic-mail @ git+https://github.com/abigailhaddad/topic-mail@368f74f",
 ]
 

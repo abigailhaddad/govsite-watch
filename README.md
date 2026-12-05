@@ -1,6 +1,6 @@
 # govsite-watch
 
-Daily check for new federal websites under the orgs listed in `config/watchlist.json` (see that file for the current list; nothing about who/what it covers is duplicated here), and a weekly email of what it found: "New federal web addresses", a topic of the Federal Data Stories newsletter.
+Daily check for new federal websites under the orgs listed in `config/watchlist.json` (see that file for the current list; nothing about who/what it covers is duplicated here), and a weekly email of what it found: "Federal web and code", a topic of the Federal Data Stories newsletter. The email also has a GitHub section: the week's commits and pull requests in federal agencies' public GitHub organizations, from the [federal GitHub activity tracker](https://github.com/abigailhaddad/government_github), and the public repositories they created.
 
 ## Links
 

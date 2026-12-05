@@ -15,6 +15,6 @@ def t(key: str, **kw) -> str:
     return TEXT[key].format(**kw)
 
 
-def count(key: str, n: int) -> str:
+def count(key: str, n: int, **kw) -> str:
     one, many = TEXT[key]
-    return (one if n == 1 else many).format(n=n)
+    return (one if n == 1 else many).format(n=f"{n:,}", **kw)   # 1,039, not 1039

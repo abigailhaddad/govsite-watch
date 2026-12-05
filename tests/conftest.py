@@ -54,3 +54,21 @@ class Repo:
 @pytest.fixture
 def repo(tmp_path):
     return Repo(tmp_path)
+
+
+def gh_week(**kw):
+    """A complete GitHub week with nothing in it (override fields with kw)."""
+    from govsite_weekly.github import GitHubWeek
+    g = GitHubWeek(file_day="2026-11-30", generated_at="2026-11-30T02:14:00.000000", complete=True, tracked=38,
+                   new_repos=[])
+    for k, v in kw.items():
+        setattr(g, k, v)
+    return g
+
+
+@pytest.fixture(autouse=True)
+def no_github_network(monkeypatch):
+    """Tests never reach Hugging Face or GitHub: github.build returns an empty, complete week unless a test sets
+    another (monkeypatch run.github.build)."""
+    import govsite_weekly.github as github
+    monkeypatch.setattr(github, "build", lambda start, end, **k: gh_week())

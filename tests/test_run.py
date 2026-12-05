@@ -40,7 +40,7 @@ def test_dry_run_writes_files(repo, tmp_path, monkeypatch, capsys):
     out = tmp_path / "out"
     assert run.main(["--week", "2026-11-23", "--offline", "--root", str(repo.root), "--out", str(out)]) == 0
     md = (out / "2026-11-23.md").read_text()
-    assert md.startswith("New federal web addresses: week of Nov 23\n\n")
+    assert md.startswith("Federal web and code: week of Nov 23\n\n")
     assert (out / "2026-11-23-list.md").exists()
     meta = json.loads((out / "2026-11-23.json").read_text())
     assert meta["daily_runs_succeeded"] is None and meta["cert_lookup"] is False
@@ -82,12 +82,12 @@ def _send(repo, tmp_path, monkeypatch, runs, status="sent", extra=()):
 def test_send_writes_post_and_list(repo, tmp_path, monkeypatch):
     code, fake = _send(repo, tmp_path, monkeypatch, runs=6)
     assert code == 0 and fake.calls[0]["mode"] == "send" and fake.calls[0]["edition"] == "2026-11-23"
-    assert fake.calls[0]["topic"] == "New federal web addresses"
+    assert fake.calls[0]["topic"] == "Federal web and code"
     post = (repo.root / "posts" / "govsite" / "2026-11-23.md").read_text()
-    assert 'topic: "New federal web addresses"' in post and "slug: govsite" in post
+    assert 'topic: "Federal web and code"' in post and "slug: govsite" in post
     assert (repo.root / "lists" / "2026-11-23.md").exists()
     from topic_mail import checks
-    assert not checks.post_problems(repo.root, {"govsite": "New federal web addresses"})   # the hub's checks
+    assert not checks.post_problems(repo.root, {"govsite": "Federal web and code"})   # the hub's checks
 
 
 @pytest.mark.parametrize("runs", [0, None])

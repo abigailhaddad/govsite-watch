@@ -11,9 +11,13 @@ out/<week>-list.md, and touches nothing else. draft saves a checked Buttondown d
 posts/govsite/<week>.md and lists/<week>.md for the workflow to commit. A week with nothing new sends nothing.
 
 A send goes ahead only if the daily check (check.yml) succeeded at least once during the week, counted from the
-GitHub API with GITHUB_TOKEN. Otherwise a draft is saved (if there's anything to draft) and the run exits 3
-(topic_mail.HELD_EXIT), so the run goes red and the notify job opens an issue: an empty week is only "nothing new"
-if someone looked.
+GitHub API with GITHUB_TOKEN, and the GitHub section's data covers the whole week (github.py: the tracker's file was
+read and its days reach the week's Sunday). Otherwise a draft is saved (if there's anything to draft) and the run
+exits 3 (topic_mail.HELD_EXIT), so the run goes red and the notify job opens an issue: an empty week is only
+"nothing new" if someone looked.
+
+A week is quiet, and nothing is sent, only when there is nothing new in the web addresses and no GitHub activity or
+new repository either.
 """
 from __future__ import annotations
 
@@ -28,7 +32,7 @@ from urllib.request import Request, urlopen
 
 from topic_mail import HELD_EXIT, posts
 
-from . import certs, digest, registry, week
+from . import certs, digest, github, registry, sites, summaries, week
 from .text import TOPIC, t
 
 CHECK_WORKFLOW = "check.yml"
@@ -56,7 +60,10 @@ def daily_runs(start: dt.date, end: dt.date) -> int | None:
         return None
 
 
-def build(root: Path, start: dt.date, lookup=True, get=None, get_registry=None) -> dict:
+def build(root: Path, start: dt.date, lookup=True, get=None, get_registry=None, get_github=None,
+          fetch_site=None) -> dict:
+    """get_github: github.build's fetcher (tests). Offline (lookup False), the GitHub section is left out and the
+    email says nothing about GitHub."""
     watch = json.loads((root / "config" / "watchlist.json").read_text())
     w = week.build(root, start, watch)
     names = [x.name for x in w.new_domains] + [h.name for h in w.new_hosts]
@@ -66,16 +73,32 @@ def build(root: Path, start: dt.date, lookup=True, get=None, get_registry=None) 
     now = None   # the current registry, only needed when something left the watched organizations
     if lookup and w.dropped_domains:
         now = registry.current(**({"get": get_registry} if get_registry else {}))
+    gh = None
+    if lookup:
+        gh = github.build(start, w.end, describe_top=(digest.ORG_CAP, digest.REPOS_SHOWN),
+                          **({"get": get_github} if get_github else {}))
+    dropped_summaries = {}
+    if gh is not None:
+        dropped_summaries = summaries.build(gh, digest.ORG_CAP, start.isoformat(), w.end.isoformat())
+    seen, checked = None, ""   # what each address showed (sites.py); None: not checked, so the email says nothing
+    if lookup:
+        checked = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
+        names = [x.name for x in w.new_domains + w.dropped_domains] + [h.name for h in w.new_hosts]
+        seen = sites.peek_all(names, **({"fetch": fetch_site} if fetch_site else {}))
     ed = start.isoformat()
-    meta = {"topic": TOPIC, "edition": ed, "start": ed, "end": w.end.isoformat(), "quiet": w.quiet,
+    quiet = w.quiet and (not lookup or gh is None or gh.empty)
+    meta = {"topic": TOPIC, "edition": ed, "start": ed, "end": w.end.isoformat(), "quiet": quiet,
             "week": asdict(w) | {"start": ed, "end": w.end.isoformat()}, "first_certs": found, "cert_sources": sources,
             "cert_lookup": bool(lookup),
-            "now_listed": {x.name: (now or {}).get(x.name) for x in w.dropped_domains} if now is not None else None}
-    if w.quiet:
-        return {"meta": meta, "week": w, "subject": None, "body": None, "list": None}
-    return {"meta": meta, "week": w, "subject": digest.subject(w),
-            "body": digest.body(w, found, now, watch, digest.list_url(ed)),
-            "list": digest.full_list(w, found, now, watch)}
+            "now_listed": {x.name: (now or {}).get(x.name) for x in w.dropped_domains} if now is not None else None,
+            "github": asdict(gh) if gh is not None else None, "github_lookup": bool(lookup),
+            "sites": seen, "sites_checked": checked, "summaries_dropped": dropped_summaries}
+    if quiet:
+        return {"meta": meta, "week": w, "gh": gh, "quiet": True, "subject": None, "body": None, "list": None}
+    return {"meta": meta, "week": w, "gh": gh, "quiet": False, "subject": digest.subject(w),
+            "body": digest.body(w, found, now, watch, digest.list_url(ed), gh, github_on=lookup, sites=seen,
+                                checked=checked),
+            "list": digest.full_list(w, found, now, watch, gh, github_on=lookup, sites=seen, checked=checked)}
 
 
 def main(argv=None) -> int:
@@ -111,20 +134,29 @@ def main(argv=None) -> int:
     a.out.mkdir(parents=True, exist_ok=True)
     stem = a.out / start.isoformat()
     stem.with_suffix(".json").write_text(json.dumps(e["meta"], indent=2, default=str))
-    w = e["week"]
-    summary = {"edition": start.isoformat(), "quiet": w.quiet, "new_domains": len(w.new_domains),
+    w, gh, quiet = e["week"], e["gh"], e["quiet"]
+    gh_ok = gh is not None and gh.complete
+    summary = {"edition": start.isoformat(), "quiet": quiet, "new_domains": len(w.new_domains),
                "dropped": len(w.dropped_domains), "brief": len(w.brief_added) + len(w.brief_dropped),
-               "new_hosts": len(w.new_hosts), "not_checked": len(w.not_checked), "daily_runs_succeeded": runs}
-    held = a.mode == "send" and not runs
-    if not w.quiet:
+               "new_hosts": len(w.new_hosts), "not_checked": len(w.not_checked), "daily_runs_succeeded": runs,
+               "github_file": gh.file_day if gh else None, "github_complete": gh_ok,
+               "github_orgs": len(gh.orgs) if gh else None,
+               "new_repos": len(gh.new_repos) if gh and gh.new_repos is not None else None}
+    held = a.mode == "send" and (not runs or not gh_ok)
+    if not quiet:
         stem.with_suffix(".md").write_text(e["subject"] + "\n\n" + e["body"] + "\n")
         (a.out / f"{start.isoformat()}-list.md").write_text(e["list"])
         summary["file"] = str(stem.with_suffix(".md"))
     print(json.dumps(summary))
     if held:
-        print(f"NOT SENDING: no successful daily check counted for {start} to {end} (got {runs!r})", file=sys.stderr)
+        if not runs:
+            print(f"NOT SENDING: no successful daily check counted for {start} to {end} (got {runs!r})",
+                  file=sys.stderr)
+        if not gh_ok:
+            print(f"NOT SENDING: the GitHub tracker's data doesn't cover {start} to {end} "
+                  f"(file {gh.file_day if gh else None})", file=sys.stderr)
         a.mode = "draft"
-    if not w.quiet and a.mode != "dry-run":
+    if not quiet and a.mode != "dry-run":
         from topic_mail import send
         subj = (t("example_prefix") if a.example else "") + e["subject"]
         ed = start.isoformat() + ("-example" if a.example else "")
@@ -138,7 +170,7 @@ def main(argv=None) -> int:
                 lst.write_text(e["list"])
             print(json.dumps({"post": str(p), "list": str(lst)}))
     if held:
-        print("HELD: failing the run so someone looks at the daily check", file=sys.stderr)
+        print("HELD: failing the run so someone looks at the daily check or the GitHub tracker", file=sys.stderr)
         return HELD_EXIT
     return 0
 

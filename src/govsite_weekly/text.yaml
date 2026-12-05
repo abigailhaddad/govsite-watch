@@ -5,21 +5,25 @@
 # topic     the Buttondown tag, exactly; also the post's front-matter topic
 # repo_url  this repo (the footer's Code link; the footer's words are topic-mail's, in its text.yaml)
 
-topic: New federal web addresses
+topic: Federal web and code
 repo_url: https://github.com/abigailhaddad/govsite-watch
 
 text:
   # No counts in the subject (house style). {date}: the Monday the week starts.
   subject: "{name}: week of {date}"
-  subject_name: New federal web addresses
+  subject_name: Federal web and code
   example_prefix: "[Example] "
   date_short: "{mon} {day}"
   date_long: "{mon} {day}, {year}"
   and: " and "
   comma: ", "
+  # Between the facts on one line, as in the congress emails.
+  sep: " · "
+  ellipsis: "…"
 
   # The opening line: the week, then each count that isn't zero.
   intro: "{start} to {end}: {parts}."
+  intro_none: "{start} to {end}: no new or changed web addresses."
   count_new_domains: ["{n} new .gov domain", "{n} new .gov domains"]
   count_moved: ["{n} moved to another organization", "{n} moved to other organizations"]
   count_dropped: ["{n} no longer in the registry", "{n} no longer in the registry"]
@@ -27,6 +31,15 @@ text:
   count_brief: ["{n} added or dropped and then undone within the week", "{n} added or dropped and then undone within the week"]
   count_new_hosts: ["{n} new hostname", "{n} new hostnames"]
   count_old_hosts: ["{n} hostname new to this list with older certificates", "{n} hostnames new to this list with older certificates"]
+
+  # The top item: the first of a new .gov domain, a moved domain, a domain no longer in the registry or a new
+  # hostname (digest.lead_item). It isn't repeated in its section below.
+  h_top: "## Top item"
+  lead_new: "New .gov domain: {parts}"
+  lead_moved: "Moved to another organization: {parts}"
+  lead_dropped: "No longer in the registry: {parts}"
+  lead_host: "New hostname: {parts}"
+  org_sub: "{org} ({suborg})"
 
   # Sections. A section with nothing in it is left out.
   h_new_domains: "## New .gov domains"
@@ -40,13 +53,28 @@ text:
   old_hosts_intro: >-
     crt.sh had not returned these for the watched domains before this week, but it shows certificates for them
     from more than {days} days before the week ended. They existed before this list picked them up.
-  group: "*{org}*"
+  group: "**{org}**"
   other_org: Organization not in the registry copies
   more: "Plus {n} more in the [full list]({url})."
+
+  # The line under each name: what https://<name>/ showed when the email was built (sites.py). {quoted} is the
+  # page's own title and description, in quotes.
+  # Linked to the page the quoted words came from, so a reader can check them.
+  site_page: "[The site]({url}): {quoted}"
+  site_page_empty: "[The site]({url}) answers, with no title or description"
+  site_elsewhere: "[The address]({url}) goes to {host}{quoted}"
+  site_http_error: "The site answers with an error (HTTP {code})"
+  site_no_dns: "No site: the name has no DNS address"
+  site_no_answer: "No site answered"
+  quote: "“{text}”"
+  dash: " — "
+  colon: ": "
 
   # Lines. {link} is the name linked to its crt.sh record.
   link: "[{name}]({url})"
   line: "- {parts}"
+  # A second line under an item (Markdown line break, then indented to stay in the list item).
+  detail: "  \n  {text}"
   suborg: "{suborg}"
   cert_first: "first certificate logged {date}"
   # A new domain, and both crt.sh and Cert Spotter answered with nothing (certs.py).
@@ -60,13 +88,57 @@ text:
   dropped_since: "listed from {first}, gone by {gone}"
   dropped_since_start: "listed since at least {first}, gone by {gone}"
   moved: "moved by {gone}, now listed under {org}"
-  moved_org_sub: "{org} ({suborg})"
   brief_added: "added {first}, gone again {until}"
   brief_dropped: "missing from the registry {missing}, back {until}"
   host_seen: "seen {date}"
 
-  # What a row does and doesn't mean (the README's caveats), every week.
+  # GitHub (github.py): the federal GitHub activity tracker's daily file, and GitHub's list of each tracked
+  # organization's public repositories.
+  h_github: "## Agencies on GitHub"
+  gh_intro: >-
+    Commits and pull requests in agencies' public GitHub repositories, {start} to {end}, in the {n} agency
+    organizations that the [federal GitHub activity tracker]({url}) follows: {commits} and {prs}, in {orgs}.
+  gh_bots: "Another {n} by bots aren't counted."
+  gh_none: "No commits or pull requests in the {n} agency organizations that the [federal GitHub activity tracker]({url}) follows, {start} to {end}."
+  gh_partial: "The tracker's data stops at {when} UTC, so commits and pull requests after that aren't counted."
+  gh_unavailable: "The federal GitHub activity tracker's data couldn't be read this week, so there's nothing here on agencies' code."
+  gh_org: "**{agency}**"
+  gh_repo: ["[{name}]({url}) ({n} commit or pull request)", "[{name}]({url}) ({n} commits and pull requests)"]
+  gh_repos_more: ["and {n} more repository", "and {n} more repositories"]
+  gh_more_orgs: "Plus {n} more organizations in the [full list]({url})."
+  count_commits: ["{n} commit", "{n} commits"]
+  count_prs: ["{n} pull request", "{n} pull requests"]
+  count_orgs: ["{n} organization", "{n} organizations"]
+  gh_org_agents: ["{n} say an AI agent helped", "{n} say an AI agent helped"]
+  # Commits and pull requests that say an AI coding agent helped (agents.py): the agent's own account, a Co-authored-by line, or a
+  # tool's marker such as "Generated with Claude Code".
+  h_agents: "## AI agents in agencies' code"
+  # {names}: ", all of them Claude" for one agent, or ": Claude 40 and GitHub Copilot 28" for several.
+  agents_intro: "{n} of this week's {checked} commits and pull requests say an AI coding agent helped make them ({pct}%){names}. Many people use these tools without saying so, so the real share is higher."
+  agents_one: ", all of them {agent}"
+  agents_several: ": {names}"
+  agents_none: "None of this week's {checked} commits and pull requests say an AI coding agent helped. Many people use these tools without saying so."
+  agent_count: "{agent} {n}"
+  agents_share: "{signed} of {checked} ({pct}%)"
+  agents_no_signature: "None said so in {agencies}."
+  agents_examples: "Examples:"
+  agents_more: "Plus {n} more in the full list."
+  agents_unchecked: "GitHub didn't answer for {repos}, so commits and pull requests there weren't checked."
+  h_new_repos: "## New public repositories"
+  created: "created {date}"
+  fork: a copy of another repository
+  gh_no_new_repos: "No agency organization created a public repository this week."
+  gh_repos_failed: "GitHub didn't list the repositories of {orgs}, so new ones there could be missed."
+
+  # The email's notes (digest.meaning_short): short, with the link to the methods page. The full list keeps the
+  # long version below.
   h_meaning: "## What these lists mean"
+  short_names: "Names link to their certificate records on crt.sh. A new name means a domain was registered or a certificate was issued, not that anything is public yet."
+  short_sites: "The line under each name is what that address showed at {when} UTC."
+  short_github: "GitHub counts include outside contributors to agency repositories, leave out bots, and miss some work."
+  short_more: "More on what each list covers and misses: [how this is made]({url})."
+
+  # What a row does and doesn't mean (the README's caveats), in the full list.
   meaning_domains: >-
     A new .gov domain means the agency registered the name with CISA. It doesn't mean a site is up, and the registry
     doesn't say what the name is for. A new row can also be a domain moved in from another organization. A
@@ -90,6 +162,17 @@ text:
     Federal Election Commission: the Federal Election Commission
     United States Postal Service: the Postal Service
     Postal Regulatory Commission: the Postal Regulatory Commission
+  # The tracker's limits: fetch_github_activity.py in abigailhaddad/government_github (repos sorted by "updated",
+  # first 100 only; stops after 5 inactive in a row; default branch; author date).
+  meaning_github: >-
+    The GitHub counts come from the [federal GitHub activity tracker]({url}), which follows one or a few GitHub
+    organizations per agency, not every account an agency has. A commit counts on the day it was written, if it's on
+    the repository's main branch when the tracker checks after the week ends; one merged later isn't counted. A pull
+    request counts on the day it was opened. Anyone can make them, including people outside government; bots aren't
+    counted. The tracker looks at each organization's 100 most recently updated repositories at most, and stops after
+    five in a row with no activity, so it can miss some. A new repository is one created this week; one made public
+    this week but created earlier isn't listed. A commit or pull request says an AI agent helped when the agent's own
+    account made it, a co-author line names the agent, or the tool's own note is in the description.
   not_checked: "crt.sh didn't answer for these watched domains this week, so new hostnames under them would be missed: {items}."
   not_checked_item: "{domain} (last answered {date})"
   not_checked_never: "{domain} (never answered)"
@@ -97,4 +180,6 @@ text:
   # The full list (lists/<week>.md): every item, no caps.
   list_title: "# {name}: full list, week of {date}"
   list_copies: "Registry copies used: {dotgov}. Certificate-log copies used: {ct}."
+  list_sites: "Sites checked {when} UTC."
+  list_github: "GitHub activity: the tracker's file for {day}, made {when} UTC."
   list_none: none

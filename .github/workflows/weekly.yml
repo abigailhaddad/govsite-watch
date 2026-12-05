@@ -1,4 +1,4 @@
-# Builds the weekly "New federal web addresses" email for the Federal Data Stories newsletter: new .gov domains,
+# Builds the weekly "Federal web and code" email for the Federal Data Stories newsletter: new .gov domains,
 # domains that left the watched organizations, and hostnames seen for the first time, in the snapshots check.yml
 # committed Monday to Sunday of the week before. Code only; no model is called.
 #
@@ -46,6 +46,7 @@ jobs:
       BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
       PREVIEW_TO: ${{ secrets.PREVIEW_TO }}   # a secret so the address stays out of this public repo's logs
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # GitHub summaries (summaries.py); none without it
       PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4

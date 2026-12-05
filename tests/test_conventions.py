@@ -26,7 +26,7 @@ def test_every_text_key_is_used():
 
 
 def test_methods_hard_codes_nothing():
-    rules = [ROOT / "src/govsite_weekly" / f for f in ("week.py", "digest.py", "certs.py", "registry.py", "run.py")]
+    rules = [ROOT / "src/govsite_weekly" / f for f in ("week.py", "digest.py", "certs.py", "registry.py", "run.py", "github.py", "casing.py", "sites.py")]
     assert not checks.methods_problems(ROOT / "methods/govsite.md", forbidden=checks.rule_strings(rules))
 
 
