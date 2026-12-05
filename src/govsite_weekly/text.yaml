@@ -1,0 +1,100 @@
+# Every word a reader sees from govsite_weekly, in one place: the weekly email, its post on
+# data-stories.abigailhaddad.com and the full list. Code decides what to show and fills the {placeholders}; edit the
+# words here only. Domain names, hostnames and the registry's organization names are data, not here.
+#
+# topic     the Buttondown tag, exactly; also the post's front-matter topic
+# repo_url  this repo (the footer's Code link; the footer's words are topic-mail's, in its text.yaml)
+
+topic: New federal web addresses
+repo_url: https://github.com/abigailhaddad/govsite-watch
+
+text:
+  # No counts in the subject (house style). {date}: the Monday the week starts.
+  subject: "{name}: week of {date}"
+  subject_name: New federal web addresses
+  example_prefix: "[Example] "
+  date_short: "{mon} {day}"
+  date_long: "{mon} {day}, {year}"
+  and: " and "
+  comma: ", "
+
+  # The opening line: the week, then each count that isn't zero.
+  intro: "{start} to {end}: {parts}."
+  count_new_domains: ["{n} new .gov domain", "{n} new .gov domains"]
+  count_moved: ["{n} moved to another organization", "{n} moved to other organizations"]
+  count_dropped: ["{n} no longer in the registry", "{n} no longer in the registry"]
+  count_unchecked: ["{n} no longer under a watched organization", "{n} no longer under a watched organization"]
+  count_brief: ["{n} added or dropped and then undone within the week", "{n} added or dropped and then undone within the week"]
+  count_new_hosts: ["{n} new hostname", "{n} new hostnames"]
+  count_old_hosts: ["{n} hostname new to this list with older certificates", "{n} hostnames new to this list with older certificates"]
+
+  # Sections. A section with nothing in it is left out.
+  h_new_domains: "## New .gov domains"
+  h_moved: "## Moved to another organization"
+  h_dropped: "## No longer in the registry"
+  h_unchecked: "## No longer under a watched organization"
+  unchecked_intro: "CISA's current registry file couldn't be read, so these may have moved to another organization rather than been removed."
+  h_brief: "## Undone within the week"
+  h_new_hosts: "## New hostnames"
+  h_old_hosts: "## New to this list, older certificates"
+  old_hosts_intro: >-
+    crt.sh had not returned these for the watched domains before this week, but it shows certificates for them
+    from more than {days} days before the week ended. They existed before this list picked them up.
+  group: "*{org}*"
+  other_org: Organization not in the registry copies
+  more: "Plus {n} more in the [full list]({url})."
+
+  # Lines. {link} is the name linked to its crt.sh record.
+  link: "[{name}]({url})"
+  line: "- {parts}"
+  suborg: "{suborg}"
+  cert_first: "first certificate logged {date}"
+  # A new domain, and both crt.sh and Cert Spotter answered with nothing (certs.py).
+  cert_none_domain: no certificate found on crt.sh or Cert Spotter
+  # Neither gave a date and one didn't answer; or, for a hostname, both answered with nothing (every hostname here
+  # came from a certificate crt.sh returned, so an empty answer means the search missed it).
+  cert_unknown: certificate date not available
+  # Registry copies are written only on days something changed, so the dates are copy dates: "gone by Nov 24"
+  # means the Nov 24 copy was the first without it.
+  readded: "back in the registry after being dropped by {gone}"
+  dropped_since: "listed from {first}, gone by {gone}"
+  dropped_since_start: "listed since at least {first}, gone by {gone}"
+  moved: "moved by {gone}, now listed under {org}"
+  moved_org_sub: "{org} ({suborg})"
+  brief_added: "added {first}, gone again {until}"
+  brief_dropped: "missing from the registry {missing}, back {until}"
+  host_seen: "seen {date}"
+
+  # What a row does and doesn't mean (the README's caveats), every week.
+  h_meaning: "## What these lists mean"
+  meaning_domains: >-
+    A new .gov domain means the agency registered the name with CISA. It doesn't mean a site is up, and the registry
+    doesn't say what the name is for. A new row can also be a domain moved in from another organization. A
+    moved domain is still in CISA's registry, under the organization named, as of when this email was built. A
+    domain no longer in the registry may still answer for a while, and names do come back.
+  meaning_hosts: >-
+    A hostname shows up here when a publicly trusted certificate names it. Most are routine, like mail servers and
+    test machines. A site that shares a wildcard certificate, or uses a private certificate authority, never shows
+    up. crt.sh doesn't return the same list every day, so a hostname counts as new only if it isn't in any copy this
+    list has kept since {first}. crt.sh can also be days behind the logs, so a hostname can show up here a week or
+    more after its certificate was issued.
+  meaning_links: >-
+    Each name links to its certificate record on crt.sh, a public search of certificate logs, not to the site.
+    The list covers .gov domains registered to {orgs}, plus {extras}. A row is a lead to look into, not a finding.
+  # The organizations as the scope sentence names them (meaning_links). One per watched_orgs entry in
+  # config/watchlist.json; a missing one is shown as the registry writes it.
+  scope_names:
+    Department of Homeland Security: the Department of Homeland Security
+    Executive Office of the President: the Executive Office of the President
+    Election Assistance Commission: the Election Assistance Commission
+    Federal Election Commission: the Federal Election Commission
+    United States Postal Service: the Postal Service
+    Postal Regulatory Commission: the Postal Regulatory Commission
+  not_checked: "crt.sh didn't answer for these watched domains this week, so new hostnames under them would be missed: {items}."
+  not_checked_item: "{domain} (last answered {date})"
+  not_checked_never: "{domain} (never answered)"
+
+  # The full list (lists/<week>.md): every item, no caps.
+  list_title: "# {name}: full list, week of {date}"
+  list_copies: "Registry copies used: {dotgov}. Certificate-log copies used: {ct}."
+  list_none: none
