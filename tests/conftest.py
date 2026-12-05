@@ -69,6 +69,8 @@ def gh_week(**kw):
 @pytest.fixture(autouse=True)
 def no_github_network(monkeypatch):
     """Tests never reach Hugging Face or GitHub: github.build returns an empty, complete week unless a test sets
-    another (monkeypatch run.github.build)."""
+    another (monkeypatch run.github.build). A placeholder ANTHROPIC_API_KEY keeps a send from being held for a
+    missing key; the empty week has no organizations, so no summary call is made."""
     import govsite_weekly.github as github
     monkeypatch.setattr(github, "build", lambda start, end, **k: gh_week())
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "placeholder-no-calls")

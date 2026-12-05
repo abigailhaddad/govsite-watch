@@ -79,6 +79,7 @@ class GitHubWeek:
     items: list[dict] = field(default_factory=list)   # every counted commit and PR: org, repo, kind, id, title, url
     agents: dict | None = None        # agents.AgentWeek as a dict; None: not looked up
     summaries: dict[str, list] = field(default_factory=dict)      # org -> checked summary sentences (summaries.py)
+    summary_error: str | None = None   # no API key, or a call that failed (summaries.py); holds a send (run.py)
 
     @property
     def empty(self) -> bool:

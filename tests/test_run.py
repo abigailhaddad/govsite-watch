@@ -98,6 +98,25 @@ def test_send_held_without_a_daily_check(repo, tmp_path, monkeypatch, runs):
     assert not (repo.root / "posts").exists()
 
 
+def test_send_held_without_a_working_summary_key(repo, tmp_path, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    code, fake = _send(repo, tmp_path, monkeypatch, runs=6)
+    assert code == HELD_EXIT
+    assert [c["mode"] for c in fake.calls] == ["draft"]
+    assert not (repo.root / "posts").exists()
+
+
+def test_send_held_when_a_summary_call_fails(repo, tmp_path, monkeypatch):
+    from conftest import gh_week
+    g = gh_week(orgs=[run.github.OrgWeek("NASA", "nasa", 1, 1)],
+                items=[{"org": "nasa", "repo": "cpr", "kind": "pr", "title": "Fix login", "url": "https://github.com/nasa/cpr/pull/1"}])
+    monkeypatch.setattr(run.github, "build", lambda start, end, **k: g)
+    monkeypatch.setattr(run.summaries, "summarize_org", lambda *a, **k: ([], ["call failed"]))
+    code, fake = _send(repo, tmp_path, monkeypatch, runs=6)
+    assert code == HELD_EXIT
+    assert [c["mode"] for c in fake.calls] == ["draft"]
+
+
 def test_example_draft_never_posts(repo, tmp_path, monkeypatch):
     small(repo)
     fake = FakeSend("sent")

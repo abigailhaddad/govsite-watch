@@ -7,10 +7,11 @@ cite, for every sentence, the ids of the items the sentence is about. A sentence
 - every number in it appears in one of the titles it cites (no counts or versions of Claude's own);
 - every repository it names in backticks is one of the organization's repositories this week;
 - it is at most MAX_WORDS words, and has none of BANNED (hype and guesses about motive).
-An organization whose sentences all fail, or whose call fails, gets no summary; its repository lines still show.
+An organization whose sentences all fail the checks gets no summary; its repository lines still show.
 The email's footer says Claude helped write it when any summary is shown.
 
-Needs ANTHROPIC_API_KEY; without it there are no summaries and the email is otherwise the same.
+Needs ANTHROPIC_API_KEY. A missing key, or a call that still fails after its retries, sets
+GitHubWeek.summary_error, and run.py then holds a send (draft saved, run fails) instead of sending without them.
 """
 from __future__ import annotations
 
@@ -144,7 +145,8 @@ def summarize_org(org: str, agency: str, items: list[dict], descriptions: dict[s
 def build(g, orgs: int, start: str, end: str, call: Callable | None = None) -> dict[str, list[str]]:
     """Fills g.summaries for the `orgs` busiest organizations; returns {org: [dropped reasons]} for the run's JSON."""
     if call is None and not os.environ.get("ANTHROPIC_API_KEY"):
-        print("no ANTHROPIC_API_KEY: no GitHub summaries", file=sys.stderr)
+        g.summary_error = "no ANTHROPIC_API_KEY"
+        print(f"{g.summary_error}: no GitHub summaries", file=sys.stderr)
         return {}
     problems = {}
     for o in g.orgs[:orgs]:
@@ -154,4 +156,7 @@ def build(g, orgs: int, start: str, end: str, call: Callable | None = None) -> d
             g.summaries[o.org] = kept
         if dropped:
             problems[o.org] = dropped
+    failed = sorted(o for o, why in problems.items() if "call failed" in why)
+    if failed:
+        g.summary_error = f"the summary API call failed for {len(failed)} organization(s): {', '.join(failed)}"
     return problems

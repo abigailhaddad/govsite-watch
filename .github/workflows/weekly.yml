@@ -46,7 +46,7 @@ jobs:
       BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
       PREVIEW_TO: ${{ secrets.PREVIEW_TO }}   # a secret so the address stays out of this public repo's logs
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # GitHub summaries (summaries.py); none without it
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # GitHub summaries (summaries.py); a send is held without a working key
       PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4

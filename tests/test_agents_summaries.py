@@ -81,6 +81,16 @@ def test_no_key_no_summaries(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     g = gh_week(orgs=[github.OrgWeek("NASA", "nasa", 1, 1)], items=ITEMS)
     assert summaries.build(g, 10, "a", "b") == {} and g.summaries == {}
+    assert g.summary_error == "no ANTHROPIC_API_KEY"
+
+
+def test_failed_call_sets_error_but_dropped_sentence_does_not():
+    g = gh_week(orgs=[github.OrgWeek("NASA", "nasa", 1, 1)], items=ITEMS)
+    assert summaries.build(g, 10, "a", "b", call=lambda prompt: None) == {"nasa": ["call failed"]}
+    assert g.summary_error and "nasa" in g.summary_error
+    g = gh_week(orgs=[github.OrgWeek("NASA", "nasa", 1, 1)], items=ITEMS)
+    summaries.build(g, 10, "a", "b", call=fake([("`cpr` fixed 3 login bugs.", ["C2"])]))   # fails the checks
+    assert g.summary_error is None and g.summaries == {}
 
 
 def test_rendering_summary_agents_and_footer():
