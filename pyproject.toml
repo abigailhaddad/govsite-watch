@@ -1,0 +1,31 @@
+[project]
+name = "govsite-weekly"
+version = "0.1.0"
+description = "Weekly email of new and dropped .gov domains and new hostnames for a watchlist of federal organizations, for the Federal Data Stories newsletter"
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml>=6",
+    "pydantic>=2",
+    "litellm>=1.50",   # GitHub summaries (summaries.py)
+    "topic-mail @ git+https://github.com/abigailhaddad/topic-mail@368f74f",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+govsite-weekly = "govsite_weekly.run:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true   # topic-mail installs from its git repo at a pinned commit
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/govsite_weekly"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]   # the daily scripts (crtsh.py and friends) live at the repo root
