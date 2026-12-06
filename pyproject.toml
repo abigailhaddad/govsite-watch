@@ -7,7 +7,7 @@ dependencies = [
     "pyyaml>=6",
     "pydantic>=2",
     "litellm>=1.50",   # GitHub summaries (summaries.py)
-    "topic-mail @ git+https://github.com/abigailhaddad/topic-mail@368f74f",
+    "topic-mail @ git+https://github.com/abigailhaddad/topic-mail@15335284bae4b61bf3212f8d4fb349de39259eed",
 ]
 
 [project.optional-dependencies]

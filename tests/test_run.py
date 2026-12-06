@@ -67,8 +67,10 @@ class FakeSend:
                 "tag_id": "t1"}
 
 
-def _send(repo, tmp_path, monkeypatch, runs, status="sent", extra=()):
+def _send(repo, tmp_path, monkeypatch, runs, status="sent", extra=(), state=None):
     small(repo)
+    if state:
+        repo.state(state)
     fake = FakeSend(status)
     monkeypatch.setattr("topic_mail.send", fake)
     monkeypatch.setattr(run, "daily_runs", lambda s, e: runs)
@@ -149,10 +151,24 @@ def test_example_draft_never_posts(repo, tmp_path, monkeypatch):
 def test_quiet_week_sends_nothing(repo, tmp_path, monkeypatch):
     repo.dotgov("2026-11-16", {"a.gov": (DHS, "")})
     repo.ct("2026-11-16", {"a.gov": ["a.gov"]})
-    repo.state({"a.gov": "2026-11-29"})
+    repo.state({"a.gov": "2026-11-29", "usps.com": "2026-11-29"})
     fake = FakeSend("sent")
     monkeypatch.setattr("topic_mail.send", fake)
     monkeypatch.setattr(run, "daily_runs", lambda s, e: 7)
     assert run.main(["--week", "2026-11-23", "--mode", "send", "--root", str(repo.root),
                      "--out", str(tmp_path / "out")]) == 0
     assert fake.calls == []
+
+
+@pytest.mark.parametrize("runs,held", [(3, True), (4, False), (7, False)])
+def test_send_needs_more_than_one_good_daily_check(repo, tmp_path, monkeypatch, runs, held):
+    code, fake = _send(repo, tmp_path, monkeypatch, runs=runs)
+    assert (code == HELD_EXIT) is held
+    assert [c["mode"] for c in fake.calls] == (["draft"] if held else ["send"])
+
+
+def test_send_held_when_crtsh_never_answered_for_a_tenth_of_the_domains(repo, tmp_path, monkeypatch, capsys):
+    stale = {"a.gov": "2026-11-29", "new.gov": "2026-11-10", "usps.com": "2026-11-10"}   # two of three unchecked all week
+    code, fake = _send(repo, tmp_path, monkeypatch, runs=7, state=stale)
+    assert code == HELD_EXIT and [c["mode"] for c in fake.calls] == ["draft"]
+    assert "didn't answer all week" in capsys.readouterr().err

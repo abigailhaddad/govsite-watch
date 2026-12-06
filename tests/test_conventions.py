@@ -10,8 +10,8 @@ from govsite_weekly.text import TEXT, YAML
 
 ROOT = Path(__file__).resolve().parents[1]
 CODE = sorted((ROOT / "src").rglob("*.py"))
-PIN = "368f74f"
-SHA = "368f74fb37ae2ca07fbb350b0a20e444f02659fb"
+PIN = "15335284bae4b61bf3212f8d4fb349de39259eed"
+SHA = "15335284bae4b61bf3212f8d4fb349de39259eed"
 WF = yaml.safe_load((ROOT / ".github" / "workflows" / "weekly.yml").read_text())
 CHECK = (ROOT / ".github" / "workflows" / "check.yml").read_text()
 
@@ -68,6 +68,14 @@ def test_only_the_worker_schedules_the_email():
     assert "event_name" not in (ROOT / ".github" / "workflows" / "weekly.yml").read_text()
 
 
-def test_daily_check_no_longer_opens_issues():
-    assert "issues" not in CHECK and "github-script" not in CHECK
+def test_daily_check_alerts_through_notify_only():
+    wf = yaml.safe_load(CHECK)
+    assert "github-script" not in CHECK and "gh issue" not in CHECK      # no issue per change, no hand-rolled issue step
+    job = wf["jobs"]["notify"]
+    assert job["needs"] == "check" and job["if"] == "always()" and job["permissions"] == {"issues": "write"}
+    assert job["uses"] == f"abigailhaddad/topic-mail/.github/workflows/notify.yml@{SHA}"
+    assert job["with"]["result"] == "${{ needs.check.result }}"
+    commit = next(s for s in wf["jobs"]["check"]["steps"] if s.get("name") == "Commit new snapshots")
+    assert commit["if"] == "${{ !cancelled() }}"      # a red check still saves what it collected
+    assert wf["jobs"]["check"]["timeout-minutes"]
     assert "dotgov_snapshot.py" in CHECK and "ct_snapshot.py" in CHECK
