@@ -123,11 +123,14 @@ text:
   agents_no_signature: "None said so in {agencies}."
   agents_examples: "Examples:"
   agents_more: "Plus {n} more in the full list."
+  agents_gone: "{repos} no longer answer on GitHub (deleted, renamed or made private), so they weren't checked."
   agents_unchecked: "GitHub didn't answer for {repos}, so commits and pull requests there weren't checked."
   h_new_repos: "## New public repositories"
   created: "created {date}"
   fork: a copy of another repository
   gh_no_new_repos: "No agency organization created a public repository this week."
+  # Some organizations' lists couldn't be read (gh_repos_failed names them); only a draft says this, a send is held.
+  gh_no_new_repos_listed: "None of the {n} agency organizations GitHub listed created a public repository this week."
   gh_repos_failed: "GitHub didn't list the repositories of {orgs}, so new ones there could be missed."
 
   # The email's notes (digest.meaning_short): short, with the link to the methods page. The full list keeps the

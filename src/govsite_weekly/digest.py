@@ -344,6 +344,8 @@ def github_blocks(g: github.GitHubWeek | None, w: Week, list_url: str, email: bo
             out.append("\n".join(_repo_line(r) for r in shown))
             if len(shown) < len(g.new_repos):
                 out.append(t("more", n=len(g.new_repos) - len(shown), url=list_url))
+        elif g.repos_failed:
+            out.append(t("gh_no_new_repos_listed", n=g.orgs_listed - len(g.repos_failed)))
         else:
             out.append(t("gh_no_new_repos"))
         if g.repos_failed:
@@ -417,6 +419,8 @@ def agent_blocks(g: github.GitHubWeek, email: bool = True) -> list[str]:
             out.append(t("agents_more", n=len(a["examples"]) - len(ex)))
     if a["unchecked"]:
         out.append(t("agents_unchecked", repos=join([esc(r) for r in a["unchecked"]])))
+    if a.get("gone"):
+        out.append(t("agents_gone", repos=join([esc(r) for r in a["gone"]])))
     return out
 
 

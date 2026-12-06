@@ -23,6 +23,8 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Callable
 
+from .github import GONE
+
 COMMITS_URL = "https://api.github.com/repos/{org}/{name}/commits?since={since}&per_page=100&page={page}"
 PULLS_URL = "https://api.github.com/repos/{org}/{name}/pulls?state=all&sort=created&direction=desc&per_page=100&page={page}"
 MAX_PAGES = 10
@@ -70,7 +72,8 @@ class AgentWeek:
     by_agent: Counter = field(default_factory=Counter)        # agent -> items
     by_org: dict[str, list[int]] = field(default_factory=dict)  # org -> [agent items, items checked]
     by_org_agent: dict[str, Counter] = field(default_factory=dict)  # org -> agent -> items
-    unchecked: list[str] = field(default_factory=list)         # org/repo GitHub didn't answer for
+    unchecked: list[str] = field(default_factory=list)         # org/repo GitHub didn't answer for (holds a send)
+    gone: list[str] = field(default_factory=list)              # org/repo GitHub says is gone (404/410/451): listed only
     examples: list[dict] = field(default_factory=list)         # signed items: org, repo, kind, title, url, agent
 
 
@@ -86,7 +89,8 @@ def scan(items: dict, start: dt.date, get: Callable, token: str | None) -> Agent
                            stop=lambda rows: (rows[-1].get("created_at") or "") < since) if want["prs"] else []
         except Exception as exc:
             print(f"could not read {org}/{name} for agent signatures: {exc!r}", file=sys.stderr)
-            a.unchecked.append(f"{org}/{name}")
+            gone = getattr(exc, "code", None) in GONE
+            (a.gone if gone else a.unchecked).append(f"{org}/{name}")
             continue
         tally = a.by_org.setdefault(org, [0, 0])
         for c in commits:

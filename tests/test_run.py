@@ -117,6 +117,23 @@ def test_send_held_when_a_summary_call_fails(repo, tmp_path, monkeypatch):
     assert [c["mode"] for c in fake.calls] == ["draft"]
 
 
+def test_send_held_when_github_lookups_fail(repo, tmp_path, monkeypatch):
+    from conftest import gh_week
+    g = gh_week(repos_failed=["fema"], orgs_listed=38)
+    monkeypatch.setattr(run.github, "build", lambda start, end, **k: g)
+    code, fake = _send(repo, tmp_path, monkeypatch, runs=6)
+    assert code == HELD_EXIT and [c["mode"] for c in fake.calls] == ["draft"]
+
+
+def test_gone_repo_alone_does_not_hold(repo, tmp_path, monkeypatch):
+    from conftest import gh_week
+    g = gh_week(agents={"commits": 0, "prs": 0, "agent_commits": 0, "agent_prs": 0, "by_agent": {}, "by_org": {},
+                        "by_org_agent": {}, "unchecked": [], "gone": ["o/gone"], "examples": []})
+    monkeypatch.setattr(run.github, "build", lambda start, end, **k: g)
+    code, fake = _send(repo, tmp_path, monkeypatch, runs=6)
+    assert code == 0 and fake.calls[0]["mode"] == "send"
+
+
 def test_example_draft_never_posts(repo, tmp_path, monkeypatch):
     small(repo)
     fake = FakeSend("sent")

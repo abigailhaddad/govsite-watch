@@ -13,7 +13,9 @@ posts/govsite/<week>.md and lists/<week>.md for the workflow to commit. A week w
 A send goes ahead only if the daily check (check.yml) succeeded at least once during the week, counted from the
 GitHub API with GITHUB_TOKEN, and the GitHub section's data covers the whole week (github.py: the tracker's file was
 read and its days reach the week's Sunday), and the summaries' API calls worked (summaries.py: a key is set and no
-call failed after its retries; a sentence dropped by the checks doesn't count). Otherwise a draft is saved (if there's anything to draft) and the run
+call failed after its retries; a sentence dropped by the checks doesn't count), and GitHub answered every lookup
+(github.lookup_failures: each organization's repository list and each repository's agent signatures, after
+github._get_json's retries; a repository GitHub says is gone is listed in the email and doesn't hold). Otherwise a draft is saved (if there's anything to draft) and the run
 exits 3 (topic_mail.HELD_EXIT), so the run goes red and the notify job opens an issue: an empty week is only
 "nothing new" if someone looked.
 
@@ -138,14 +140,15 @@ def main(argv=None) -> int:
     w, gh, quiet = e["week"], e["gh"], e["quiet"]
     gh_ok = gh is not None and gh.complete
     summary_error = gh.summary_error if gh is not None else None
+    lookup_failures = gh.lookup_failures if gh is not None else []
     summary = {"edition": start.isoformat(), "quiet": quiet, "new_domains": len(w.new_domains),
                "dropped": len(w.dropped_domains), "brief": len(w.brief_added) + len(w.brief_dropped),
                "new_hosts": len(w.new_hosts), "not_checked": len(w.not_checked), "daily_runs_succeeded": runs,
                "github_file": gh.file_day if gh else None, "github_complete": gh_ok,
                "github_orgs": len(gh.orgs) if gh else None,
                "new_repos": len(gh.new_repos) if gh and gh.new_repos is not None else None,
-               "summary_error": summary_error}
-    held = a.mode == "send" and (not runs or not gh_ok or summary_error is not None)
+               "summary_error": summary_error, "github_lookup_failures": len(lookup_failures)}
+    held = a.mode == "send" and (not runs or not gh_ok or summary_error is not None or bool(lookup_failures))
     if not quiet:
         stem.with_suffix(".md").write_text(e["subject"] + "\n\n" + e["body"] + "\n")
         (a.out / f"{start.isoformat()}-list.md").write_text(e["list"])
@@ -160,6 +163,9 @@ def main(argv=None) -> int:
                   f"(file {gh.file_day if gh else None})", file=sys.stderr)
         if summary_error:
             print(f"NOT SENDING: GitHub summaries didn't work ({summary_error})", file=sys.stderr)
+        if lookup_failures:
+            print(f"NOT SENDING: GitHub didn't answer for {len(lookup_failures)} lookups after retries: "
+                  + ", ".join(lookup_failures[:10]), file=sys.stderr)
         a.mode = "draft"
     if not quiet and a.mode != "dry-run":
         from topic_mail import send

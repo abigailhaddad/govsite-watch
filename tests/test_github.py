@@ -164,10 +164,11 @@ def test_unavailable_partial_and_failed_notes():
     b = render(None)
     assert "The federal GitHub activity tracker's data couldn't be read this week" in b
     assert "## New public repositories" not in b
-    b = render(gh_week(complete=False, generated_at="2026-11-29T02:10:00", repos_failed=["fema", "usda"]))
+    b = render(gh_week(complete=False, generated_at="2026-11-29T02:10:00", repos_failed=["fema", "usda"], orgs_listed=38))
     assert "The tracker's data stops at 2026-11-29 02:10 UTC" in b
     assert "No commits or pull requests in the 38 agency organizations" in b
-    assert "No agency organization created a public repository this week." in b
+    assert "No agency organization created" not in b
+    assert "None of the 36 agency organizations GitHub listed created a public repository this week." in b
     assert "GitHub didn't list the repositories of fema and usda, so new ones there could be missed." in b
 
 
@@ -241,3 +242,64 @@ def test_describe_and_site_fields():
     assert sites.page_fields(body) == ("Eat & Real Food", "Main desc")
     assert sites.peek("x.gov", lambda u: (200, "https://www.x.gov/", body))["status"] == "page"
     assert sites.peek("x.gov", lambda u: (200, "https://login.example.com/a", body))["host"] == "login.example.com"
+
+
+def _http(code, headers=None):
+    from email.message import Message
+    from urllib.error import HTTPError
+    m = Message()
+    for k, v in (headers or {}).items():
+        m[k] = v
+    return HTTPError("https://api.github.com/x", code, "x", m, None)
+
+
+def test_get_json_retries_rate_limits_and_errors(monkeypatch):
+    import io
+    answers = [_http(403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "0"}), _http(429, {"Retry-After": "7"}),
+               _http(502), io.BytesIO(b'{"ok": 1}')]
+    def fake_urlopen(req, timeout):
+        a = answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        class R:
+            def __enter__(self): return a
+            def __exit__(self, *x): return False
+        return R()
+    monkeypatch.setattr(github, "urlopen", fake_urlopen)
+    monkeypatch.setattr(github, "WAIT_BUDGET", [900.0])
+    waits = []
+    assert github._get_json("https://api.github.com/x", "tok", sleep=waits.append) == {"ok": 1}
+    assert waits[1] == 7 and waits[2] == 8.0 and len(waits) == 3
+
+
+def test_get_json_does_not_retry_gone_or_past_budget(monkeypatch):
+    calls = []
+    def fake_urlopen(req, timeout):
+        calls.append(1)
+        raise answers[0]
+    monkeypatch.setattr(github, "urlopen", fake_urlopen)
+    monkeypatch.setattr(github, "WAIT_BUDGET", [900.0])
+    for answers in ([_http(404)], [_http(403)], [_http(429, {"Retry-After": "3600"})]):
+        calls.clear()
+        with pytest.raises(Exception):
+            github._get_json("https://api.github.com/x", "tok", sleep=lambda s: None)
+        assert len(calls) == 1
+
+
+def test_gone_repo_listed_failed_repo_holds():
+    from govsite_weekly import agents
+    def get(url, token):
+        if "/gone/" in url:
+            raise _http(404)
+        raise _http(500)
+    import govsite_weekly.github as gh
+    old = gh.TRIES
+    gh.TRIES = 1
+    try:
+        a = agents.scan({("o", "gone"): {"shas": {"abc1234"}, "prs": set()},
+                         ("o", "flaky"): {"shas": {"abc1234"}, "prs": set()}}, dt.date(2026, 11, 23), get, None)
+    finally:
+        gh.TRIES = old
+    assert a.gone == ["o/gone"] and a.unchecked == ["o/flaky"]
+    g = gh_week(agents={"unchecked": a.unchecked, "gone": a.gone}, repos_failed=["fema"])
+    assert g.lookup_failures == ["fema's repository list", "o/flaky (agent signatures)"]

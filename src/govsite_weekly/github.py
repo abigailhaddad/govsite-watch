@@ -29,9 +29,11 @@ import json
 import os
 import re
 import sys
+import time
 from collections import Counter
 from dataclasses import dataclass, field
 from typing import Callable
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 DATASET = "abigailhaddad/federal-github-activity"
@@ -74,6 +76,7 @@ class GitHubWeek:
     bot_prs: int = 0
     new_repos: list[dict] | None = None    # None: not looked up
     repos_failed: list[str] = field(default_factory=list)
+    orgs_listed: int = 0              # organizations whose repository lists were asked for
     possible_bots: dict[str, int] = field(default_factory=dict)   # counted, but the name looks automated
     descriptions: dict[str, str] = field(default_factory=dict)    # repository URL -> its GitHub description
     items: list[dict] = field(default_factory=list)   # every counted commit and PR: org, repo, kind, id, title, url
@@ -82,17 +85,54 @@ class GitHubWeek:
     summary_error: str | None = None   # no API key, or a call that failed (summaries.py); holds a send (run.py)
 
     @property
+    def lookup_failures(self) -> list[str]:
+        """What GitHub didn't answer for, apart from repositories that are gone: a send is held on any (run.py)."""
+        failed = [f"{o}'s repository list" for o in self.repos_failed]
+        return failed + [f"{r} (agent signatures)" for r in (self.agents or {}).get("unchecked", [])]
+
+    @property
     def empty(self) -> bool:
         return not (self.orgs or self.new_repos)
 
 
-def _get_json(url: str, token: str | None = None):
+GONE = (404, 410, 451)   # a repository deleted, renamed away or made private: listed, never retried, doesn't hold
+TRIES = 4
+WAIT_BUDGET = [900.0]    # seconds the whole run may spend waiting out rate limits and errors
+
+
+def _wait_for(exc: Exception, attempt: int) -> float | None:
+    """Seconds to wait before retrying, or None when retrying won't help (a 404, a 401, a bad request)."""
+    if isinstance(exc, HTTPError):
+        h = exc.headers or {}
+        limited = exc.code == 429 or (exc.code == 403 and (h.get("Retry-After") or h.get("X-RateLimit-Remaining") == "0"))
+        if limited:
+            if h.get("Retry-After"):
+                return float(h["Retry-After"])
+            if h.get("X-RateLimit-Reset"):
+                return max(1.0, float(h["X-RateLimit-Reset"]) - time.time() + 2)
+            return 60.0
+        return 2.0 * 2 ** attempt if exc.code >= 500 else None
+    return 2.0 * 2 ** attempt if isinstance(exc, (URLError, TimeoutError, ConnectionError)) else None
+
+
+def _get_json(url: str, token: str | None = None, sleep: Callable = time.sleep):
+    """GET a JSON URL. Rate limits (429, or 403 with no requests left), 5xx answers and network errors are retried,
+    waiting as GitHub asks, within WAIT_BUDGET for the whole run; anything else, or a wait past the budget, raises."""
     headers = {"User-Agent": UA}
     if token:
         headers |= {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                     "X-GitHub-Api-Version": "2022-11-28"}
-    with urlopen(Request(url, headers=headers), timeout=60) as r:
-        return json.loads(r.read())
+    for attempt in range(TRIES):
+        try:
+            with urlopen(Request(url, headers=headers), timeout=60) as r:
+                return json.loads(r.read())
+        except Exception as exc:
+            wait = _wait_for(exc, attempt)
+            if wait is None or attempt == TRIES - 1 or wait > WAIT_BUDGET[0]:
+                raise
+            WAIT_BUDGET[0] -= wait
+            print(f"retrying in {wait:.0f}s after {exc!r}"[:200], file=sys.stderr)
+            sleep(wait)
 
 
 def is_bot(author: str) -> bool:
@@ -213,16 +253,17 @@ def build(start: dt.date, end: dt.date, get: Callable = _get_json, lookup_repos:
         a = agents.scan(want, start, get, token)
         g.agents = {"commits": a.commits, "prs": a.prs, "agent_commits": a.agent_commits, "agent_prs": a.agent_prs,
                     "by_agent": dict(a.by_agent.most_common()), "by_org": a.by_org,
-                    "by_org_agent": {o: dict(c.most_common()) for o, c in a.by_org_agent.items()}, "unchecked": a.unchecked,
+                    "by_org_agent": {o: dict(c.most_common()) for o, c in a.by_org_agent.items()}, "unchecked": a.unchecked, "gone": a.gone,
                     "examples": a.examples}
         g.new_repos = []
         for agency, v in data["agencies"].items():
             org = v.get("org_name")
             if not org or v.get("exists") is False:
                 continue
+            g.orgs_listed += 1
             try:
                 g.new_repos += [r | {"agency": agency} for r in created_in(org, start, end, get, token)]
-            except Exception as exc:
+            except Exception as exc:   # held (lookup_failures), whatever the error: an organization doesn't vanish
                 print(f"could not list {org}'s repositories: {exc!r}", file=sys.stderr)
                 g.repos_failed.append(org)
         g.new_repos.sort(key=lambda r: (r["created"], r["name"].lower()))
