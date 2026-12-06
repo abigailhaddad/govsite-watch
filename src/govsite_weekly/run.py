@@ -10,8 +10,9 @@ root: it reads snapshots/, state.json and config/watchlist.json.
 out/<week>-list.md, and touches nothing else. draft saves a checked Buttondown draft; send sends, then writes
 posts/govsite/<week>.md and lists/<week>.md for the workflow to commit. A week with nothing new sends nothing.
 
-A send goes ahead only if the daily check (check.yml) succeeded at least once during the week, counted from the
-GitHub API with GITHUB_TOKEN, and the GitHub section's data covers the whole week (github.py: the tracker's file was
+A send goes ahead only if the daily check (check.yml) succeeded at least MIN_DAILY_RUNS times (4 of 7 days) during
+the week, counted from the GitHub API with GITHUB_TOKEN, and crt.sh answered at least once in the week for all but
+MAX_UNCHECKED_SHARE (10%) of the watched domains, and the GitHub section's data covers the whole week (github.py: the tracker's file was
 read and its days reach the week's Sunday), and the summaries' API calls worked (summaries.py: a key is set and no
 call failed after its retries; a sentence dropped by the checks doesn't count), and GitHub answered every lookup
 (github.lookup_failures: each organization's repository list and each repository's agent signatures, after
@@ -39,6 +40,11 @@ from . import certs, digest, github, registry, sites, summaries, week
 from .text import TOPIC, t
 
 CHECK_WORKFLOW = "check.yml"
+# A send needs at least this many successful daily checks in the week (of 7; a check fails when crt.sh didn't answer
+# for more than a quarter of the domains, ct_snapshot.py), and crt.sh must have answered at least once during the week
+# for all but MAX_UNCHECKED_SHARE of the watched domains (week.not_checked).
+MIN_DAILY_RUNS = 4
+MAX_UNCHECKED_SHARE = 0.10
 
 
 def default_week(today: dt.date) -> dt.date:
@@ -148,15 +154,22 @@ def main(argv=None) -> int:
                "github_orgs": len(gh.orgs) if gh else None,
                "new_repos": len(gh.new_repos) if gh and gh.new_repos is not None else None,
                "summary_error": summary_error, "github_lookup_failures": len(lookup_failures)}
-    held = a.mode == "send" and (not runs or not gh_ok or summary_error is not None or bool(lookup_failures))
+    too_few_runs = not runs or runs < MIN_DAILY_RUNS
+    unchecked_over = bool(w.watched) and len(w.not_checked) > MAX_UNCHECKED_SHARE * w.watched
+    held = a.mode == "send" and (too_few_runs or unchecked_over or not gh_ok or summary_error is not None
+                                 or bool(lookup_failures))
     if not quiet:
         stem.with_suffix(".md").write_text(e["subject"] + "\n\n" + e["body"] + "\n")
         (a.out / f"{start.isoformat()}-list.md").write_text(e["list"])
         summary["file"] = str(stem.with_suffix(".md"))
     print(json.dumps(summary))
     if held:
-        if not runs:
-            print(f"NOT SENDING: no successful daily check counted for {start} to {end} (got {runs!r})",
+        if too_few_runs:
+            print(f"NOT SENDING: {runs!r} successful daily checks counted for {start} to {end}; "
+                  f"at least {MIN_DAILY_RUNS} are needed", file=sys.stderr)
+        if unchecked_over:
+            print(f"NOT SENDING: crt.sh didn't answer all week for {len(w.not_checked)} of {w.watched} watched "
+                  f"domains (more than {MAX_UNCHECKED_SHARE:.0%}): " + ", ".join(sorted(w.not_checked)[:10]),
                   file=sys.stderr)
         if not gh_ok:
             print(f"NOT SENDING: the GitHub tracker's data doesn't cover {start} to {end} "
@@ -174,7 +187,8 @@ def main(argv=None) -> int:
         r = send(TOPIC, subj[:250], e["body"], edition=ed, mode=a.mode, preview_to=a.preview_to or None)
         print(json.dumps({"topic": TOPIC, **{x: r.get(x) for x in ("action", "id", "status", "tag_id")}}))
         if a.mode == "send" and not a.example and posts.was_sent(r):
-            p = posts.write_post(a.root, TOPIC, digest.SLUG, start.isoformat(), e["subject"], e["body"])
+            subj_sent, body_sent, when = posts.sent_copy(r, e["subject"], e["body"])
+            p = posts.write_post(a.root, TOPIC, digest.SLUG, start.isoformat(), subj_sent, body_sent, sent_at=when)
             lst = a.root / "lists" / f"{start.isoformat()}.md"
             lst.parent.mkdir(parents=True, exist_ok=True)
             if not lst.exists():   # a rerun leaves what readers were sent

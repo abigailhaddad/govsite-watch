@@ -67,6 +67,7 @@ class Week:
     first_ct_copy: str = ""
     first_dotgov_copy: str = ""
     not_checked: dict[str, str] = field(default_factory=dict)   # watched domain -> last date crt.sh answered
+    watched: int = 0   # how many domains were watched at the end of the week (the base for not_checked)
 
     @property
     def quiet(self) -> bool:
@@ -182,6 +183,7 @@ def build(root: Path, start: dt.date, watch: dict) -> Week:
     if state_path.exists():
         state = json.loads(state_path.read_text())
         watched = end_set | set(watch.get("extra_roots", []))
+        w.watched = len(watched)
         for domain in sorted(watched):
             last_ok = (state.get(domain) or {}).get("last_checked", "")
             if last_ok < s:
