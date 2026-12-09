@@ -29,6 +29,7 @@ import hashlib
 import io
 import json
 import os
+import sys
 import time
 from datetime import date
 from pathlib import Path
@@ -36,6 +37,10 @@ from pathlib import Path
 import crtsh
 from watchlist import WATCHLIST
 
+# The run fails (after saving everything it did get) when crt.sh didn't answer for more than this share of the
+# watchlist. Observed 2026-12-03..05: 21-27 of 128 (16-21%) a day, which is a normal bad day for crt.sh; a
+# watchlist-wide outage is far above this.
+MAX_FAILED_SHARE = 0.25
 PACE_SECONDS = 4  # be polite to a free public service across ~100+ sequential queries
 EXTRA_ROOTS = WATCHLIST["extra_roots"]
 
@@ -78,6 +83,23 @@ def load_state() -> dict:
     return json.loads(STATE.read_text()) if STATE.exists() else {}
 
 
+def report_failures(failed: list[str], total: int) -> int:
+    """Says how many domains crt.sh didn't answer for (in the log and the run summary) and returns 1 when that is more
+    than MAX_FAILED_SHARE of them: state.json and the snapshot are already saved, the run goes red and the notify job
+    opens an issue. Below that it is a green run with a count, never silence."""
+    share = len(failed) / total if total else 0
+    line = (f"crt.sh did not answer for {len(failed)} of {total} domains ({share:.0%}); their last known hostnames "
+            f"were kept: {', '.join(failed[:40])}{' ...' if len(failed) > 40 else ''}")
+    print(line)
+    if out := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(out, "a") as fh:
+            fh.write(f"### crt.sh failures\n\n{line}\n")
+    if share > MAX_FAILED_SHARE:
+        print(f"FAILED: more than {MAX_FAILED_SHARE:.0%} of the watchlist went unchecked", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main() -> int:
     SNAPS.mkdir(parents=True, exist_ok=True)
     # The issue step reads latest-diff.md, so clear the last run's: an unchanged run
@@ -87,11 +109,14 @@ def main() -> int:
     is_first_run = not state
     old_hostnames = {domain: set(entry["hostnames"]) for domain, entry in state.items()}
     changed_domains = []
+    domains = watchlist()
+    failed = []
 
-    for domain in watchlist():
+    for domain in domains:
         names = crtsh.hostnames_under(domain)
         time.sleep(PACE_SECONDS)
         if names is None:
+            failed.append(domain)
             continue  # keep whatever state already has for this domain
 
         digest = hashlib.sha256(",".join(sorted(names)).encode()).hexdigest()
@@ -106,10 +131,11 @@ def main() -> int:
         }
 
     STATE.write_text(json.dumps(state, indent=2) + "\n")
+    code = report_failures(failed, len(domains))
 
     if not changed_domains:
         print("unchanged")
-        return 0
+        return code
 
     stamp = date.today().isoformat()
     path = SNAPS / f"ct-{stamp}.json.gz"
@@ -140,7 +166,7 @@ def main() -> int:
         with open(out, "a") as fh:
             fh.write(f"ct_changed={'false' if is_first_run else 'true'}\n")
             fh.write(f"ct_file={path.name}\n")
-    return 0
+    return code
 
 
 if __name__ == "__main__":
