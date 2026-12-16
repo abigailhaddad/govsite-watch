@@ -1,1 +1,0 @@
-- **us.gov** — Executive Office of the President / White House Office; CT history: 487 cert(s), first 2016-09-15, last 2025-08-12
