@@ -52,5 +52,11 @@
     "sha256": "3a99927012526c1bc1408ad045fa454ac2e2248b7548fa372b7c52d69e64cc54",
     "domains": 120,
     "file": "dotgov-2026-12-03.csv.gz"
+  },
+  {
+    "captured": "2026-12-16",
+    "sha256": "c7df403c5209abcaa450045112573976a8bbd16981b09e0b38661e4364ec3ccc",
+    "domains": 121,
+    "file": "dotgov-2026-12-16.csv.gz"
   }
 ]
