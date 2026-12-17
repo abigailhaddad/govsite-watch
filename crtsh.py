@@ -71,9 +71,9 @@ def hostnames_under(domain: str) -> set[str] | None:
 def history(hostname: str) -> dict | None:
     """Exact-name cert history for one hostname: count, first/last not_before dates.
 
-    None means the lookup failed; a dict with count=0 means crt.sh genuinely has
-    never logged a cert for this exact name (it may still be brand new, or it may
-    be served off a wildcard cert that was never logged under this specific name).
+    None means the lookup failed; a dict with count=0 means crt.sh answered with an
+    empty list. That is not proof no cert exists: crt.sh has returned empty lists for
+    names it does have certs for (see history_note).
     """
     data = fetch_json(EXACT_URL.format(hostname), f"{hostname} (history)")
     if data is None:
@@ -89,5 +89,8 @@ def history_note(hostname: str) -> str:
     if h is None:
         return "(CT history lookup failed)"
     if h["count"] == 0:
-        return "no prior CT history — genuinely new"
+        # crt.sh sometimes answers an exact-name query with nothing even when a cert exists
+        # (electionintel.eac.gov on 2026-12-03; its cert is from 2026-10-07), so this is
+        # not evidence the name is new.
+        return "crt.sh returned no certs for this exact name"
     return f"CT history: {h['count']} cert(s), first {h['first']}, last {h['last']}"

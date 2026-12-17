@@ -7,5 +7,10 @@
     "United States Postal Service",
     "Postal Regulatory Commission"
   ],
-  "extra_roots": ["usps.com"]
+  "extra_roots": [
+    "usps.com"
+  ],
+  "extra_root_orgs": {
+    "usps.com": "United States Postal Service"
+  }
 }
