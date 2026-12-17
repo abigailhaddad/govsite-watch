@@ -1,2 +1,1 @@
-- us.gov — (CT history lookup failed)
-- www.us.gov — CT history: 425 cert(s), first 2016-09-15, last 2025-08-12
+- electionintel.eac.gov — no prior CT history — genuinely new
