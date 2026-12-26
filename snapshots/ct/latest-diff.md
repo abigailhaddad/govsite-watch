@@ -1,0 +1,3 @@
+- 🔺 **uat.omb.gov** — looks pre-launch (matched: uat); (CT history lookup failed)
+- forge.ndstudio.gov — CT history: 1 cert(s), first 2026-10-16, last 2026-10-16
+- riders.ndstudio.gov — no prior CT history — genuinely new
