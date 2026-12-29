@@ -17,7 +17,7 @@
     ],
     "sha256": "917f64381af9b324dead049a7eeb92f00a0d78cef39d9e5078dc2c705e8af11a",
     "count": 2,
-    "last_checked": "2026-12-27"
+    "last_checked": "2026-12-29"
   },
   "ai.gov": {
     "hostnames": [
@@ -28,7 +28,7 @@
     ],
     "sha256": "794ec64c4ddc3e30e66f7bde3b472c37db840cd280318eed40195992504fa6cb",
     "count": 4,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "alien.gov": {
     "hostnames": [
@@ -46,7 +46,7 @@
     ],
     "sha256": "ca2295e11045e463f1a6d5a2135d12ccc89358a17481f40233795e58d1072d65",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "americabydesign.gov": {
     "hostnames": [
@@ -73,7 +73,7 @@
     ],
     "sha256": "b6508be6d3584c78067075e5136194b3352067ba677812265fef367176a1e408",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "arcades.gov": {
     "hostnames": [
@@ -91,7 +91,7 @@
     ],
     "sha256": "f1b433c12f45df99d7fd88c4e90e7dcdbc411ddb2a3e1f17b682b3f5ae627c4b",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "biometrics.gov": {
     "hostnames": [
@@ -100,7 +100,7 @@
     ],
     "sha256": "3a4a24934b14eb143af3da6365d3d7be7556f073375e3a3e1ec311777e6d7c16",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "bluecampaign.gov": {
     "hostnames": [
@@ -118,7 +118,7 @@
     ],
     "sha256": "2abcafd17e409d9af7eaf8a812b359bca652c599d6ab32b95272c76c66bb3cb2",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "cbp.gov": {
     "hostnames": [
@@ -246,7 +246,7 @@
     "hostnames": [],
     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "count": 0,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "cisa.gov": {
     "hostnames": [
@@ -403,7 +403,7 @@
     ],
     "sha256": "e9db6e8eba18322af09986af082fc7b5d327bbc5d18cc4a70961d80a254f3b62",
     "count": 2,
-    "last_checked": "2026-12-27"
+    "last_checked": "2026-12-29"
   },
   "covidtests.gov": {
     "hostnames": [
@@ -413,7 +413,7 @@
     ],
     "sha256": "43c5244af079c47f0416ea85401405526c48e5f0bdaaf390e118b6369b2f8a10",
     "count": 3,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "cpnireporting.gov": {
     "hostnames": [
@@ -431,7 +431,7 @@
     ],
     "sha256": "8c616d16849f2e7692c5cf6b21ebaa0b184a8626bc64eab407dc05acb39e26d3",
     "count": 2,
-    "last_checked": "2026-12-26"
+    "last_checked": "2026-12-29"
   },
   "crypto.gov": {
     "hostnames": [
@@ -459,7 +459,7 @@
     ],
     "sha256": "559c91522fa17890b565a2d1115abef313ccb03a19d3c99ad2a5f091d0e3e4e2",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "dei.gov": {
     "hostnames": [
@@ -468,7 +468,7 @@
     ],
     "sha256": "0faa2ebbd3c136e507e9d636ab1e3029a3f96020df30edb3dc337dc291917de7",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "deregulation.gov": {
     "hostnames": [
@@ -1679,7 +1679,7 @@
     ],
     "sha256": "2f86d2c3fb6bf1fe349650d539e3671c45d4d0bc88a694a63257b92e04214a86",
     "count": 1196,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "disasterassistance.gov": {
     "hostnames": [
@@ -1746,7 +1746,7 @@
     ],
     "sha256": "52c67a4474f178a96f054df4cea2c647f3a79871597b2acd52628c5943ed77da",
     "count": 1,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "eac.gov": {
     "hostnames": [
@@ -1799,7 +1799,7 @@
     ],
     "sha256": "a9c9298d6ed5750fbe4e0d7ec27839ec060a2ac09e3e43772d1ec38bbe4ea552",
     "count": 46,
-    "last_checked": "2026-12-25"
+    "last_checked": "2026-12-29"
   },
   "earlycareers.gov": {
     "hostnames": [
@@ -1901,7 +1901,7 @@
     ],
     "sha256": "c149df9a8f33e27041c26ec5783b4381f5cdb790d4d09d320a2e4fdd30bcfd30",
     "count": 8,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "evus.gov": {
     "hostnames": [
@@ -1912,7 +1912,7 @@
     ],
     "sha256": "7f60a80910248efda1e4e952062fe5d0c85648a04963d3d604c41494d1c601a6",
     "count": 4,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "explore.gov": {
     "hostnames": [
@@ -2006,7 +2006,7 @@
     ],
     "sha256": "3db4061a1ae0bb3b266a8196359ab8dbe828133c397df454de27427f87d2a795",
     "count": 77,
-    "last_checked": "2026-12-27"
+    "last_checked": "2026-12-29"
   },
   "fema.gov": {
     "hostnames": [
@@ -2425,7 +2425,7 @@
     ],
     "sha256": "cfd3f775b05b40b3a9ffc0886bff07808e85ee1dbcf33f8d7331176e4b36bbb1",
     "count": 412,
-    "last_checked": "2026-12-24"
+    "last_checked": "2026-12-29"
   },
   "firstrespondertraining.gov": {
     "hostnames": [
@@ -2435,7 +2435,7 @@
     ],
     "sha256": "49eb30dd5bbdca743fee57a589c8dc616aa3deefa59c818c083284e82ba4d192",
     "count": 3,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "fleta.gov": {
     "hostnames": [
@@ -2542,7 +2542,7 @@
     ],
     "sha256": "2cee16a1ca7b0bcf192764ec0bd66c436bd433a561d570a32138a562b3ad005e",
     "count": 29,
-    "last_checked": "2026-12-27"
+    "last_checked": "2026-12-29"
   },
   "fosteringthefuturetogether.gov": {
     "hostnames": [
@@ -2551,7 +2551,7 @@
     ],
     "sha256": "234cc6b709dd6c65d8d09187d9fdba54a3850fc6a05b6000f76b8a2b7ae55047",
     "count": 2,
-    "last_checked": "2026-12-26"
+    "last_checked": "2026-12-29"
   },
   "fraud.gov": {
     "hostnames": [
@@ -2560,7 +2560,7 @@
     ],
     "sha256": "d7ae90734a4a71981446ef2b0e158c678d5383e634217e14a8d3645a443989eb",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "freedom.gov": {
     "hostnames": [
@@ -2574,7 +2574,7 @@
     ],
     "sha256": "38f1a08ed969426b5d2c89d7e0c8192e786c37f5fc1198c646447f2a439448c4",
     "count": 7,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "get.gov": {
     "hostnames": [
@@ -2624,7 +2624,7 @@
     ],
     "sha256": "a78ab58b010d4e4e03ff382520ef480d2dd3b1b157fc27b8d55a3c75572ca43d",
     "count": 5,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "hsi.gov": {
     "hostnames": [
@@ -2633,7 +2633,7 @@
     ],
     "sha256": "b94d28c7c3d1aa500ab66ca04552f44bc1ae0c478c5119d311a92ae79d4e3a22",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "hstf.gov": {
     "hostnames": [
@@ -2801,7 +2801,7 @@
     ],
     "sha256": "885474d8b3c16b9c7aa5588bb114aa4f1c32ef5fb10ffdcca8b7a479c62ac7f4",
     "count": 5,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "know2protect.gov": {
     "hostnames": [
@@ -2810,7 +2810,7 @@
     ],
     "sha256": "f77bb7088cbc89a13b03486284075ef25abe42cf655dbf842be33ddd5004ed84",
     "count": 2,
-    "last_checked": "2026-12-27"
+    "last_checked": "2026-12-29"
   },
   "launch.gov": {
     "hostnames": [
@@ -2827,7 +2827,7 @@
     ],
     "sha256": "f3a9839a7fec8ac1b2e914d19904b905efc8f063e3e9fe7e81fefad6017c92c5",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "live.gov": {
     "hostnames": [
@@ -2851,7 +2851,7 @@
     "hostnames": [],
     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "count": 0,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "max.gov": {
     "hostnames": [
@@ -2907,7 +2907,7 @@
     ],
     "sha256": "8f1a786e8eb419e00e19c34f9b383aa601dcef8785b861a02894afeb2bcd1aad",
     "count": 49,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "merrychristmas.gov": {
     "hostnames": [
@@ -2916,7 +2916,7 @@
     ],
     "sha256": "85f819be2dc66d9f4c2d3ba0597a2eb2146e07d4f60292f7df8e127f7e254a3c",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "myusps.gov": {
     "hostnames": [
@@ -2935,7 +2935,7 @@
     ],
     "sha256": "ad4abafcb9dafbfb30689216519de64c3eb5513a1a1e4ce8552de991a15c9021",
     "count": 4,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "nasaforce.gov": {
     "hostnames": [
@@ -2951,7 +2951,7 @@
     "hostnames": [],
     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "count": 0,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "nds.gov": {
     "hostnames": [
@@ -2996,6 +2996,7 @@
       "early-careers.previews.ndstudio.gov",
       "fbi-kirk-tipline.previews.ndstudio.gov",
       "forestandrangelands.previews.ndstudio.gov",
+      "forge.ndstudio.gov",
       "freedom.previews.ndstudio.gov",
       "genesis.assets.ndstudio.gov",
       "geo-testing.trumprx.ndstudio.gov",
@@ -3017,6 +3018,7 @@
       "projects.ndstudio.gov",
       "rec.previews.ndstudio.gov",
       "resize-test.previews.ndstudio.gov",
+      "riders.ndstudio.gov",
       "rx.previews.ndstudio.gov",
       "sandbox.cms.ndstudio.gov",
       "sandbox.ndstudio.gov",
@@ -3035,9 +3037,9 @@
       "www.hiring.ndstudio.gov",
       "www.ndstudio.gov"
     ],
-    "sha256": "64a108bc7816f3bbc5e7a26dc40beead0a15123866ec95998b80e27943dfc7ac",
-    "count": 60,
-    "last_checked": "2026-12-27"
+    "sha256": "6f1cbe6128f1a7e67896252471ccf0986de99534c8ad6d12c405650db65eba15",
+    "count": 62,
+    "last_checked": "2026-12-29"
   },
   "nepa.gov": {
     "hostnames": [
@@ -3046,7 +3048,7 @@
     ],
     "sha256": "3423fdc546e61eb6265babdc31d7bcd56b253d55665669e86ede36424f8719aa",
     "count": 2,
-    "last_checked": "2026-12-27"
+    "last_checked": "2026-12-29"
   },
   "nitrd.gov": {
     "hostnames": [
@@ -3114,7 +3116,7 @@
     ],
     "sha256": "5b134ae361850d71faf6c7b7434c3c2b19c40629ccf68dff0f7a651446b6cc4f",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "onlyfarms.gov": {
     "hostnames": [
@@ -3123,7 +3125,7 @@
     ],
     "sha256": "9e90636d4f63e449007704d3c6f461803409f960f20fd4dc4c699496c5d747f6",
     "count": 2,
-    "last_checked": "2026-12-26"
+    "last_checked": "2026-12-29"
   },
   "ostp.gov": {
     "hostnames": [
@@ -3487,7 +3489,7 @@
     ],
     "sha256": "7c2b82e00f32c9bbd5dd153f29962d021b675d01fa99f9ba916bbcb01556246d",
     "count": 336,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "pitctestdomain.gov": {
     "hostnames": [
@@ -3496,7 +3498,7 @@
     ],
     "sha256": "ec1ddcc78011eff423355abb0743d67b219ae8ba4bbba4244070cc429fc1469f",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "postoffice.gov": {
     "hostnames": [],
@@ -3536,13 +3538,13 @@
     ],
     "sha256": "f55baa74c7ca78ff912f20afd7ae5b767dca05389c45c6d857eb69837f5d37ad",
     "count": 2,
-    "last_checked": "2026-12-26"
+    "last_checked": "2026-12-29"
   },
   "purchasing.gov": {
     "hostnames": [],
     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "count": 0,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "quantum.gov": {
     "hostnames": [
@@ -3584,7 +3586,7 @@
     ],
     "sha256": "7f0ce33a628560a506befd254475d85658e17d5b7bdb4acae6c785e9fa727521",
     "count": 2,
-    "last_checked": "2026-12-27"
+    "last_checked": "2026-12-29"
   },
   "realfood.gov": {
     "hostnames": [
@@ -3603,7 +3605,7 @@
     ],
     "sha256": "42dc86b6bb5c1813868db63db718ccee3550a7bbc648711991235e473e6113c4",
     "count": 2,
-    "last_checked": "2026-12-27"
+    "last_checked": "2026-12-29"
   },
   "safetyact.gov": {
     "hostnames": [
@@ -3619,7 +3621,7 @@
     ],
     "sha256": "7e87e3705e1209e5f2771f74810c920e4c34ee2fa207445d046cb043dc51959b",
     "count": 9,
-    "last_checked": "2026-12-27"
+    "last_checked": "2026-12-29"
   },
   "saveamerica.gov": {
     "hostnames": [
@@ -3703,7 +3705,7 @@
     ],
     "sha256": "f833c0a3a5c2414d7ae8ef7722a4bb60a253ed57101141678f1c7059d2321742",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "stopransomware.gov": {
     "hostnames": [
@@ -3739,7 +3741,7 @@
     ],
     "sha256": "3e4bee597d191462b2f8914de23cd9e8b0d22eb8673a26bbab52f767cc8fc719",
     "count": 5,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "transparency.gov": {
     "hostnames": [
@@ -3772,7 +3774,7 @@
     ],
     "sha256": "2faa5b41ae4cac8356e06f95ae3a45b754bbed4b82ca681c641326d60a135cfd",
     "count": 17,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "trumpira.gov": {
     "hostnames": [
@@ -3893,7 +3895,7 @@
     ],
     "sha256": "bb44da0b01f231d56f76145b375575788ec633aa2454e70944ab2b6eb81c5810",
     "count": 1,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "uscg.gov": {
     "hostnames": [
@@ -3955,7 +3957,7 @@
     ],
     "sha256": "229f087f0507c47b7e236642a76bfa1b2328d6486584092e9fc3d904648db740",
     "count": 55,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "uscis.gov": {
     "hostnames": [
@@ -4138,7 +4140,7 @@
     ],
     "sha256": "7cb1c80f7417ea6f2d26d9f77f384f3e786dcc651f690787d4c7c2e3f950745e",
     "count": 13,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "uspis.gov": {
     "hostnames": [
@@ -6492,7 +6494,7 @@
     ],
     "sha256": "58f423681c3db69a3d2bb7529f81de3a5525adea6fda542cf3402626789ea2e0",
     "count": 1054,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "uspsinformeddelivery.gov": {
     "hostnames": [
@@ -6500,7 +6502,7 @@
     ],
     "sha256": "39a9968ab2bdc6b56194359674568aa640f03587f4b2f437e1bec90dcb6f7c14",
     "count": 1,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "uspsinnovates.gov": {
     "hostnames": [
@@ -6509,7 +6511,7 @@
     ],
     "sha256": "7f94d5ec0819f45356fd9c7b603c368e0389ad628b80b77153a7bac077d01273",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "uspsoig.gov": {
     "hostnames": [
@@ -6619,7 +6621,7 @@
     ],
     "sha256": "68bdaca430b65310e9e5998b97d5d7416ed1e906138f97a38db0083731e89377",
     "count": 103,
-    "last_checked": "2026-12-27"
+    "last_checked": "2026-12-29"
   },
   "usss.gov": {
     "hostnames": [
@@ -6655,7 +6657,7 @@
     ],
     "sha256": "3bf50cf410761f3ea91ef17ab771cb6c7c5ee631522afcababac88000981a37a",
     "count": 29,
-    "last_checked": "2026-12-23"
+    "last_checked": "2026-12-29"
   },
   "ustr.gov": {
     "hostnames": [
@@ -6695,7 +6697,7 @@
     ],
     "sha256": "b175e690bbccb2cbe88cb054a1fd4b99ae14ccfcc756f56a0b5f1a20fd9e81b5",
     "count": 33,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "vote.gov": {
     "hostnames": [
@@ -6750,7 +6752,7 @@
     ],
     "sha256": "673a6af3a49d7799c2cd32fbe44f6f70865199728587faf4ff052a185a0710aa",
     "count": 8,
-    "last_checked": "2026-12-25"
+    "last_checked": "2026-12-29"
   },
   "whcs.gov": {
     "hostnames": [
@@ -6766,7 +6768,7 @@
     ],
     "sha256": "762904e69078067e337f6ada3731448c28363dddacce52ee9a75a6eda52e63de",
     "count": 1,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "whitehouse.gov": {
     "hostnames": [
@@ -6824,7 +6826,7 @@
     ],
     "sha256": "b035edb0abe2441596ff9249deebee62244a63dc8513f13468720c058e9d4ed6",
     "count": 51,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "whms.gov": {
     "hostnames": [
@@ -6847,7 +6849,7 @@
     "hostnames": [],
     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "count": 0,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "wh28olympics.gov": {
     "hostnames": [
@@ -6855,13 +6857,13 @@
     ],
     "sha256": "ca6a3499acfcc7174b54e241f2838d057d818754ec57de65c136f4b6d97cef36",
     "count": 1,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   },
   "design.gov": {
     "hostnames": [],
     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "count": 0,
-    "last_checked": "2026-12-27"
+    "last_checked": "2026-12-29"
   },
   "us.gov": {
     "hostnames": [
@@ -6870,6 +6872,6 @@
     ],
     "sha256": "7438b194e3e1ddb6c536240629b1ecdb30b2b776f0a985cefe64fb2740cce617",
     "count": 2,
-    "last_checked": "2026-12-28"
+    "last_checked": "2026-12-29"
   }
 }
