@@ -1,2 +1,1 @@
-- forge.ndstudio.gov — (CT history lookup failed)
-- riders.ndstudio.gov — (CT history lookup failed)
+- electionintel.eac.gov — no prior CT history — genuinely new
